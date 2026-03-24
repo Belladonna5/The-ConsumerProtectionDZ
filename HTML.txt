@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة حماية المستهلك DZ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<h1>منصة حماية المستهلك DZ</h1>
+</header>
+
+<div class="container">
+
+<!-- Module 1: فحص سلامة المنتج -->
+<h2>فحص سلامة المنتج</h2>
+<label>اسم المنتج:</label>
+<input type="text" id="productName" placeholder="مثال: هاتف ذكي">
+<label>نوع المنتج:</label>
+<select id="productType">
+<option value="الكتروني">الكتروني</option>
+<option value="غذائي">غذائي</option>
+<option value="منزلي">منزلي</option>
+</select>
+<button onclick="checkProduct()">تحليل المنتج</button>
+<div class="result" id="productResult"></div>
+
+<hr>
+
+<!-- Module 2: التبليغ عن منتج خطير -->
+<h2>التبليغ عن منتج خطير</h2>
+<label>اسم المنتج:</label>
+<input type="text" id="reportProduct" placeholder="مثال: حليب مجهول المصدر">
+<label>الوصف / المشكلة:</label>
+<textarea id="reportDesc" rows="3" placeholder="صف المشكلة"></textarea>
+<button onclick="submitReport()">إرسال التبليغ</button>
+<div class="result" id="reportResult"></div>
+
+<hr>
+
+<!-- Module 3: كشف الشروط التعسفية -->
+<h2>كاشف الشروط التعسفية</h2>
+<label>الصق نص الشروط هنا:</label>
+<textarea id="termsText" rows="5" placeholder="الصق نص الشروط من الموقع أو المنتج"></textarea>
+<button onclick="analyzeTerms()">تحليل الشروط</button>
+<div class="result" id="termsResult"></div>
+
+<hr>
+
+<!-- Dashboard -->
+<h2>إحصاءات المنصة</h2>
+<canvas id="riskChart" width="400" height="200"></canvas>
+<canvas id="reportsChart" width="400" height="200"></canvas>
+<canvas id="termsChart" width="400" height="200"></canvas>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

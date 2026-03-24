@@ -1,0 +1,82 @@
+// بيانات مبدئية
+const productRisks = { "الكتروني": 3, "غذائي": 5, "منزلي": 2 };
+const unfairKeywords = ["تخلي المسؤولية","لا نسترجع","غير قابل للإلغاء","على مسؤوليتك","لا يتحمل","مخاطرة","تقييد الحقوق"];
+let productsData = [];
+let reportsData = JSON.parse(localStorage.getItem("reports") || "[]");
+let termsData = [];
+
+// Module 1: فحص المنتج
+function checkProduct() {
+const name = document.getElementById("productName").value.trim();
+const type = document.getElementById("productType").value;
+if (!name) { alert("الرجاء إدخال اسم المنتج"); return; }
+const risk = productRisks[type] || 1;
+let message = `المنتج: ${name}\nنوع المنتج: ${type}\n`;
+if (risk >= 4) message += "⚠️ ينصح بالحذر! احتمال خطر عالي.";
+else if (risk === 3) message += "⚠️ خطر متوسط، تحقق قبل الشراء.";
+else message += "✅ المنتج آمن نسبيًا.";
+document.getElementById("productResult").innerText = message;
+productsData.push({ name, type, risk });
+updateCharts();
+}
+
+// Module 2: التبليغ عن منتج خطير
+function submitReport() {
+const name = document.getElementById("reportProduct").value.trim();
+const desc = document.getElementById("reportDesc").value.trim();
+if (!name || !desc) { alert("الرجاء إدخال كل البيانات"); return; }
+reportsData.push({ product: name, description: desc, date: new Date().toLocaleString() });
+localStorage.setItem("reports", JSON.stringify(reportsData));
+document.getElementById("reportResult").innerText = "✅ تم إرسال التبليغ بنجاح!";
+document.getElementById("reportProduct").value = "";
+document.getElementById("reportDesc").value = "";
+updateCharts();
+}
+
+// Module 3: كشف الشروط التعسفية
+function analyzeTerms() {
+const text = document.getElementById("termsText").value.trim();
+if (!text) { alert("الرجاء إدخال نص الشروط"); return; }
+let flagged = unfairKeywords.filter(word => text.includes(word));
+let message = flagged.length > 0
+? `⚠️ تم العثور على شروط محتملة تعسفية:\n- ${flagged.join("\n- ")}`
+: "✅ لم يتم العثور على شروط تعسفية واضحة في النص.";
+document.getElementById("termsResult").innerText = message;
+termsData.push({ product: "منتج جديد", unfair: flagged.length });
+updateCharts();
+}
+
+// Charts
+const ctx1 = document.getElementById('riskChart').getContext('2d');
+const ctx2 = document.getElementById('reportsChart').getContext('2d');
+const ctx3 = document.getElementById('termsChart').getContext('2d');
+
+let riskChart = new Chart(ctx1, {
+type: 'bar',
+data: { labels: productsData.map(p => p.name), datasets: [{ label: 'مستوى الخطر', data: productsData.map(p => p.risk), backgroundColor: ['#f44336','#ff9800','#4caf50'] }] },
+options: { scales: { y: { beginAtZero: true, max: 5 } } }
+});
+
+let reportsChart = new Chart(ctx2, {
+type: 'doughnut',
+data: { labels: ['تم التبليغ', 'لم يتم التبليغ'], datasets: [{ data: [reportsData.length, productsData.length - reportsData.length], backgroundColor: ['#2196f3','#cccccc'] }] }
+});
+
+let termsChart = new Chart(ctx3, {
+type: 'bar',
+data: { labels: termsData.map(t => t.product), datasets: [{ label: 'عدد البنود التعسفية المكتشفة', data: termsData.map(t => t.unfair), backgroundColor: '#ff5722' }] },
+options: { scales: { y: { beginAtZero: true } } }
+});
+
+function updateCharts() {
+riskChart.data.labels = productsData.map(p => p.name);
+riskChart.data.datasets[0].data = productsData.map(p => p.risk);
+riskChart.update();
+
+reportsChart.data.datasets[0].data = [reportsData.length, productsData.length - reportsData.length];
+reportsChart.update();
+
+termsChart.data.labels = termsData.map(t => t.product);
+termsChart.data.datasets[0].data = termsData.map(t => t.unfair);
+termsChart.update();
+}
